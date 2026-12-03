@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../../pages/LoginPage';
+import { EmployeePage } from '../../pages/EmployeePage';
 import { config } from '../../config/environment';
 
 test.describe('OrangeHRM Employee Management @employee', () => {
@@ -8,6 +9,7 @@ test.describe('OrangeHRM Employee Management @employee', () => {
         const uniqueSuffix = Date.now();
         const firstName = `John${uniqueSuffix}`;
         const lastName = 'Doe';
+        const employeePage = new EmployeePage(page);
 
         await loginPage.navigateToLoginPage();
         await loginPage.login(config.username, config.password);
@@ -20,14 +22,11 @@ test.describe('OrangeHRM Employee Management @employee', () => {
         await page.getByRole('button', { name: 'Add' }).click();
         await expect(page.getByRole('heading', { name: 'Add Employee' })).toBeVisible();
 
-        await page.locator('input[name="firstName"]').fill(firstName);
-        await page.locator('input[name="middleName"]').fill('QA');
-        await page.locator('input[name="lastName"]').fill(lastName);
-
-        await page.getByRole('button', { name: 'Save' }).click();
+        await employeePage.fillEmployeeDetails(firstName, 'QA', lastName);
+        await employeePage.save();
 
         await expect(page.getByText('Successfully Saved')).toBeVisible({ timeout: 15000 });
-        await expect(page.locator('input[name="firstName"]')).toHaveValue(firstName);
-        await expect(page.locator('input[name="lastName"]')).toHaveValue(lastName);
+        await expect(employeePage.firstNameInput).toHaveValue(firstName);
+        await expect(employeePage.lastNameInput).toHaveValue(lastName);
     });
 });

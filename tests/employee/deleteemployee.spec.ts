@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../../pages/LoginPage';
+import { EmployeePage } from '../../pages/EmployeePage';
 import { config } from '../../config/environment';
 
 test.describe('OrangeHRM Employee Management @employee', () => {
@@ -10,26 +11,22 @@ test.describe('OrangeHRM Employee Management @employee', () => {
         const uniqueSuffix = Date.now();
         const firstName = `Delete${uniqueSuffix}`;
         const lastName = 'Employee';
+        const employeePage = new EmployeePage(page);
 
         await loginPage.navigateToLoginPage();
         await loginPage.login(config.username, config.password);
         await expect(page).toHaveURL(/dashboard/, { timeout: 30000 });
 
-        await page.goto('/web/index.php/pim/addEmployee', {
-            waitUntil: 'domcontentloaded'
-        });
+        await employeePage.navigateToAddEmployeePage();
         await expect(page.getByRole('heading', { name: 'Add Employee' })).toBeVisible({ timeout: 30000 });
 
-        await page.locator('input[name="firstName"]').fill(firstName);
-        await page.locator('input[name="lastName"]').fill(lastName);
+        await employeePage.fillEmployeeDetails(firstName, '', lastName);
 
-        const employeeIdInput = page.locator('.oxd-input-group')
-            .filter({ hasText: 'Employee Id' })
-            .locator('input');
+        const employeeIdInput = employeePage.employeeIdInput;
         await expect(employeeIdInput).toBeVisible({ timeout: 30000 });
-        const employeeId = await employeeIdInput.inputValue();
+        const employeeId = await employeePage.getEmployeeId();
 
-        await page.getByRole('button', { name: 'Save' }).click();
+        await employeePage.save();
 
         await expect(page.getByText(/Successfully Saved/i)).toBeVisible({ timeout: 30000 });
 
