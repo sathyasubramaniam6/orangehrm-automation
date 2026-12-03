@@ -3,13 +3,24 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:qa": "cross-env ENV=qa playwright test",
+    "test:qa:employee": "cross-env ENV=qa playwright test --grep @employee",
+    "test:qa:smoke": "cross-env ENV=qa playwright test --grep @smoke",
+    "test:qa:delete": "cross-env ENV=qa playwright test tests/auth/deleteemployee.spec.ts",
+    "report": "playwright show-report reports/html"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.11",
+    "cross-env": "^10.1.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
   }
 }
