@@ -1,32 +1,40 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../pages/LoginPage';
-import { EmployeePage } from '../../pages/EmployeePage';
-import { config } from '../../config/environment';
+import { test, expect } from '../fixtures';
+import { createUniqueEmployeeData, employeeTestData } from '../../test-data/employeeData';
 
 test.describe('OrangeHRM Employee Management @employee', () => {
-    test('Verify employee can be added', async ({ page }) => {
-        const loginPage = new LoginPage(page);
-        const uniqueSuffix = Date.now();
-        const firstName = `John${uniqueSuffix}`;
-        const lastName = 'Doe';
-        const employeePage = new EmployeePage(page);
+    test('Verify employee can be added and appears in employee list', async ({ authenticatedPage: page, employeePage }) => {
+        test.setTimeout(120000);
 
-        await loginPage.navigateToLoginPage();
-        await loginPage.login(config.username, config.password);
+        const employee = createUniqueEmployeeData(employeeTestData.add);
+        let employeeId = '';
 
-        await expect(page).toHaveURL(/dashboard/);
+        try {
+            employeeId = await employeePage.createEmployee(
+                employee.firstName,
+                employee.middleName,
+                employee.lastName
+            );
 
-        await page.getByRole('link', { name: 'PIM' }).click();
-        await expect(page.getByRole('heading', { name: 'PIM' })).toBeVisible();
+            await expect(page.getByText(/Successfully Saved/i)).toBeVisible();
+            await expect(page).toHaveURL(/pim\/viewPersonalDetails\/empNumber\/\d+/);
+            await expect(employeePage.firstNameInput).toHaveValue(employee.firstName);
+            await expect(employeePage.lastNameInput).toHaveValue(employee.lastName);
 
-        await page.getByRole('button', { name: 'Add' }).click();
-        await expect(page.getByRole('heading', { name: 'Add Employee' })).toBeVisible();
+            await employeePage.navigateToEmployeeListPage();
+            await employeePage.searchEmployeeById(employeeId);
+            // Employee Validation: Verify that the newly added employee appears in the employee list with the correct details.
+            const employeeRow = employeePage.getEmployeeRowById(employeeId)
+                .filter({ hasText: employee.firstName })
+                .filter({ hasText: employee.lastName });
 
-        await employeePage.fillEmployeeDetails(firstName, 'QA', lastName);
-        await employeePage.save();
-
-        await expect(page.getByText('Successfully Saved')).toBeVisible({ timeout: 15000 });
-        await expect(employeePage.firstNameInput).toHaveValue(firstName);
-        await expect(employeePage.lastNameInput).toHaveValue(lastName);
+            await expect(employeeRow).toBeVisible();
+            await expect(employeeRow).toContainText(employeeId);
+            await expect(employeeRow).toContainText(employee.firstName);
+            await expect(employeeRow).toContainText(employee.lastName);
+        } finally {
+            if (employeeId) {
+                await employeePage.deleteEmployeeById(employeeId);
+            }
+        }
     });
 });

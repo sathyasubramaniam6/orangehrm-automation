@@ -8,7 +8,7 @@ export default defineConfig({
     workers: 1,
 
     timeout: 60000,
-    retries: 1,
+    retries: process.env.CI ? 2 : 1,
 
     expect: {
         timeout: 10000
@@ -16,7 +16,17 @@ export default defineConfig({
 
     reporter: [
         ['list'],
-        ['html', { outputFolder: 'reports/html', open: 'never' }]
+        ['html', { outputFolder: 'reports/html', open: 'never' }],
+        [
+            'allure-playwright',
+            {
+                resultsDir: 'reports/artifacts/allure-results',
+                environmentInfo: {
+                    test_environment: config.environment,
+                    node_version: process.version
+                }
+            }
+        ]
     ],
 
     outputDir: 'reports/artifacts',
@@ -24,7 +34,7 @@ export default defineConfig({
     use: {
         baseURL: config.baseUrl,
         browserName: 'chromium',
-        headless: false,
+        headless: Boolean(process.env.CI),
 
         navigationTimeout: 60000,
 

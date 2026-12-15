@@ -1,6 +1,7 @@
 .env
 .env.*
 !.env.example
+node_modules/
 playwright-report/
 reports/
 test-results/

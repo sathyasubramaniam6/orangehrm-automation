@@ -8,8 +8,10 @@
     "test:qa": "cross-env ENV=qa playwright test",
     "test:qa:employee": "cross-env ENV=qa playwright test --grep @employee",
     "test:qa:smoke": "cross-env ENV=qa playwright test --grep @smoke",
-    "test:qa:delete": "cross-env ENV=qa playwright test tests/auth/deleteemployee.spec.ts",
-    "report": "playwright show-report reports/html"
+    "test:qa:delete": "cross-env ENV=qa playwright test tests/employee/deleteemployee.spec.ts",
+    "report": "playwright show-report reports/html",
+    "allure:generate": "allure generate reports/artifacts/allure-results --clean --output reports/allure-report",
+    "allure:open": "allure open reports/allure-report"
   },
   "keywords": [],
   "author": "",
@@ -18,6 +20,8 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
+    "allure": "^3.34.1",
+    "allure-playwright": "^3.16.0",
     "cross-env": "^10.1.0"
   },
   "dependencies": {

@@ -1,15 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { LoginPage } from '../../pages/LoginPage';
-import { config } from '../../config/environment';
+import { EmployeePage } from '../../pages/EmployeePage';
 
 test.describe('OrangeHRM Role-Based Validation', () => {
-    test('Admin role should access administration modules', async ({ page }) => {
-        const loginPage = new LoginPage(page);
-
-        await loginPage.navigateToLoginPage();
-        await loginPage.login(config.username, config.password);
-
-        await expect(page).toHaveURL(/dashboard/);
+    test('Admin role should access administration modules', async ({ authenticatedPage: page }) => {
 
         const adminMenu = page.getByRole('link', { name: 'Admin' });
         const pimMenu = page.getByRole('link', { name: 'PIM' });
@@ -21,7 +15,7 @@ test.describe('OrangeHRM Role-Based Validation', () => {
         await expect(page).toHaveURL(/admin\/viewSystemUsers/);
         await expect(page.getByRole('heading', { name: 'Admin' })).toBeVisible();
 
-        await page.goto('/web/index.php/pim/viewEmployeeList');
+        await new EmployeePage(page).navigateToEmployeeListPage();
         await expect(page).toHaveURL(/pim\/viewEmployeeList/);
         await expect(page.getByRole('heading', { name: 'PIM' })).toBeVisible();
     });
